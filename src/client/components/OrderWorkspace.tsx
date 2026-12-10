@@ -92,7 +92,7 @@ export const OrderWorkspace: React.FC = () => {
   const [isMuted, setIsMuted] = useState(false);
 
   const liveClientRef = useRef<LiveAudioClient | null>(null);
-  const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const lastUserSpeechRef = useRef<string>('');
   const toolCalledThisTurnRef = useRef(false);
   const applyTranscriptRef = useRef(applyTranscriptTurnToOrder);
@@ -101,7 +101,10 @@ export const OrderWorkspace: React.FC = () => {
   executeToolsRef.current = executeLiveToolCalls;
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = chatScrollRef.current;
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    }
   }, [orderState.messages, liveUserDraft, liveAssistantDraft]);
 
   // Sauberes Aufräumen beim Verlassen der Ansicht / Unmount
@@ -594,7 +597,7 @@ export const OrderWorkspace: React.FC = () => {
           )}
 
           {/* Chat-/Transkriptverlauf */}
-          <div className="p-4 space-y-3 h-[340px] overflow-y-auto">
+          <div ref={chatScrollRef} className="p-4 space-y-3 h-[340px] overflow-y-auto">
             {orderState.messages.length === 0 && !liveUserDraft && !liveAssistantDraft && (
               <div className="h-full flex flex-col justify-center items-center text-center px-4 space-y-3 text-[#4A5A70]">
                 <p className="text-xs max-w-md leading-relaxed">
@@ -657,7 +660,6 @@ export const OrderWorkspace: React.FC = () => {
             {isAiLoading && (
               <div className="text-xs text-[#4A5A70] italic">Assistent verarbeitet Eingabe…</div>
             )}
-            <div ref={chatEndRef} />
           </div>
 
           {/* Mehrzeilige Texteingabe (immer verfügbar, auch als Ergänzung zur Sprache) */}
