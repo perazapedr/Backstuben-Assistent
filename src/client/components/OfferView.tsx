@@ -296,7 +296,7 @@ export const OfferView: React.FC = () => {
         </section>
 
         {/* Druckbare Vorschau */}
-        <article className="print-only-full lg:col-span-8 bg-white border border-[#DCE6F2] rounded-2xl p-8 space-y-6 shadow-xs">
+        <article className="print-only-full lg:col-span-8 bg-white border border-[#DCE6F2] rounded-2xl p-4 sm:p-6 lg:p-8 space-y-6 shadow-xs">
           <header className="flex flex-wrap justify-between gap-4 border-b border-[#DCE6F2] pb-4">
             <div>
               <h2 className="text-lg font-semibold text-[#0B2A5B]">
@@ -331,7 +331,8 @@ export const OfferView: React.FC = () => {
 
           <p className="text-xs text-stone-700 leading-relaxed">{customerOffer.introText}</p>
 
-          <table className="w-full text-xs border-collapse">
+          <div className="overflow-x-auto -mx-2 px-2 lg:mx-0 lg:px-0">
+            <table className="w-full min-w-[440px] lg:min-w-0 text-xs border-collapse">
             <thead>
               <tr className="border-b border-stone-300 text-left text-stone-500">
                 <th className="py-2 pr-2">Position</th>
@@ -372,6 +373,7 @@ export const OfferView: React.FC = () => {
               )}
             </tbody>
           </table>
+          </div>
 
           <div className="flex justify-end">
             <div className="w-full max-w-xs space-y-1.5 text-xs">

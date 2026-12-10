@@ -6,11 +6,11 @@ export const StartView: React.FC = () => {
   const { startNewOrder, setActiveTab } = useOrderContext();
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:py-14 space-y-8">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10 lg:py-14 space-y-6 lg:space-y-8">
       {/* Moderner Hero im KI.Werkstatt-Design */}
       <section className="rounded-3xl bg-white border border-[#DCE6F2] shadow-sm overflow-hidden">
         <div className="h-1.5 w-full ki-gradient-bar" />
-        <div className="bg-gradient-to-br from-[#EBF6FA]/75 via-white to-[#F3EEFA]/65 px-6 sm:px-10 py-9 sm:py-12 space-y-6">
+        <div className="bg-gradient-to-br from-[#EBF6FA]/75 via-white to-[#F3EEFA]/65 px-5 sm:px-10 py-6 sm:py-12 space-y-6">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#DCE6F2] text-xs font-semibold text-[#0B2A5B] shadow-2xs">
             <Sparkles className="w-3.5 h-3.5 text-[#0097B2]" />
             <span>KI.Werkstatt Ausbildung NRW · Bäckerhandwerk</span>
@@ -31,7 +31,7 @@ export const StartView: React.FC = () => {
             <button
               type="button"
               onClick={() => startNewOrder('interview')}
-              className="group relative p-7 rounded-2xl bg-[#0B2A5B] hover:bg-[#133A6E] text-white text-left transition-all cursor-pointer shadow-md hover:shadow-lg flex flex-col justify-between gap-6"
+              className="group relative p-5 sm:p-7 rounded-2xl bg-[#0B2A5B] hover:bg-[#133A6E] text-white text-left transition-all cursor-pointer shadow-md hover:shadow-lg flex flex-col justify-between gap-6"
             >
               <div className="space-y-3">
                 <div className="w-12 h-12 rounded-xl bg-[#00A5C8]/20 border border-[#00A5C8]/30 text-[#5CE1E6] flex items-center justify-center">
@@ -55,7 +55,7 @@ export const StartView: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('regler')}
-              className="group relative p-7 rounded-2xl bg-white hover:bg-[#F5F8FC] border-2 border-[#DCE6F2] hover:border-[#0097B2] text-[#0B2A5B] text-left transition-all cursor-pointer shadow-xs hover:shadow-md flex flex-col justify-between gap-6"
+              className="group relative p-5 sm:p-7 rounded-2xl bg-white hover:bg-[#F5F8FC] border-2 border-[#DCE6F2] hover:border-[#0097B2] text-[#0B2A5B] text-left transition-all cursor-pointer shadow-xs hover:shadow-md flex flex-col justify-between gap-6"
             >
               <div className="space-y-3">
                 <div className="w-12 h-12 rounded-xl bg-[#E6F5FA] border border-[#0097B2]/20 text-[#0097B2] flex items-center justify-center">

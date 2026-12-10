@@ -90,6 +90,8 @@ export const OrderWorkspace: React.FC = () => {
   const [liveAssistantDraft, setLiveAssistantDraft] = useState('');
   const [liveModelName, setLiveModelName] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState<'dialog' | 'order' | 'catalog'>('dialog');
+  const unresolvedConflictCount = orderState.conflicts.filter((c) => !c.resolved).length;
 
   const liveClientRef = useRef<LiveAudioClient | null>(null);
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
@@ -392,10 +394,182 @@ export const OrderWorkspace: React.FC = () => {
         </div>
       )}
 
+      {/* Mobile-Ansichtsumschalter + Live-Auftragsleiste (nur < 1024px) */}
+      <div className="lg:hidden space-y-3">
+        <div
+          role="tablist"
+          aria-label="Auftragsbereiche"
+          className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-white border border-[#DCE6F2]"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobilePanel === 'dialog'}
+            onClick={() => setMobilePanel('dialog')}
+            className={`px-2 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              mobilePanel === 'dialog'
+                ? 'bg-[#0B2A5B] text-white shadow-2xs'
+                : 'text-[#4A5A70] hover:text-[#0B2A5B]'
+            }`}
+          >
+            Dialog
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobilePanel === 'order'}
+            onClick={() => setMobilePanel('order')}
+            className={`relative px-2 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+              mobilePanel === 'order'
+                ? 'bg-[#0B2A5B] text-white shadow-2xs'
+                : 'text-[#4A5A70] hover:text-[#0B2A5B]'
+            }`}
+          >
+            <span>Auftragsdaten</span>
+            {orderState.items.length > 0 && (
+              <span
+                className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                  mobilePanel === 'order'
+                    ? 'bg-[#00A5C8] text-white'
+                    : 'bg-[#E6F5FA] text-[#0B2A5B]'
+                }`}
+              >
+                {orderState.items.length}
+              </span>
+            )}
+            {unresolvedConflictCount > 0 && (
+              <span
+                className="w-2 h-2 rounded-full bg-red-500 shrink-0"
+                aria-label="Offene Konflikte"
+              />
+            )}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobilePanel === 'catalog'}
+            onClick={() => setMobilePanel('catalog')}
+            className={`px-2 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              mobilePanel === 'catalog'
+                ? 'bg-[#0B2A5B] text-white shadow-2xs'
+                : 'text-[#4A5A70] hover:text-[#0B2A5B]'
+            }`}
+          >
+            Sortiment
+          </button>
+        </div>
+
+        {mobilePanel === 'dialog' && (
+          <div className="bg-white border border-[#DCE6F2] rounded-2xl p-3 space-y-2 shadow-2xs">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0B2A5B]">
+                <Package className="w-3.5 h-3.5 text-[#0097B2]" />
+                <span>
+                  Aktueller Auftrag{' '}
+                  <span className="font-normal text-[#4A5A70]">
+                    (
+                    {orderState.items.length > 0
+                      ? `${orderState.items.length} Pos.`
+                      : 'noch leer'}
+                    )
+                  </span>
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobilePanel('order')}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0097B2] hover:text-[#007C94] cursor-pointer"
+              >
+                <span>Details / Bearbeiten</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            </div>
+
+            {orderState.items.length > 0 ? (
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                {orderState.items.map((item) => (
+                  <span
+                    key={item.id}
+                    className="shrink-0 px-2.5 py-1 rounded-full bg-[#EBF6FA] border border-[#0097B2]/25 text-[11px] font-medium text-[#0B2A5B]"
+                  >
+                    {item.quantity}× {item.name}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[11px] text-[#4A5A70] italic">
+                Noch keine Produkte erfasst – einfach schreiben oder sprechen.
+              </p>
+            )}
+
+            <div className="flex flex-wrap gap-1.5 text-[11px]">
+              <span
+                className={`px-2 py-0.5 rounded-md border ${
+                  orderState.orderInfo.customerName.value
+                    ? 'bg-[#F0F6FB] border-[#DCE6F2] text-[#0B2A5B] font-medium'
+                    : 'bg-[#F8FAFC] border-dashed border-[#DCE6F2] text-[#64748B]'
+                }`}
+              >
+                {orderState.orderInfo.customerName.value
+                  ? `Kunde: ${orderState.orderInfo.customerName.value}`
+                  : 'Kunde offen'}
+              </span>
+
+              <span
+                className={`px-2 py-0.5 rounded-md border ${
+                  orderState.orderInfo.dueDate.value || orderState.orderInfo.dueTime.value
+                    ? 'bg-[#F0F6FB] border-[#DCE6F2] text-[#0B2A5B] font-medium'
+                    : 'bg-[#F8FAFC] border-dashed border-[#DCE6F2] text-[#64748B]'
+                }`}
+              >
+                {orderState.orderInfo.dueDate.value || orderState.orderInfo.dueTime.value
+                  ? [
+                      orderState.orderInfo.dueDate.value,
+                      orderState.orderInfo.dueTime.value
+                        ? `${orderState.orderInfo.dueTime.value} Uhr`
+                        : null
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                  : 'Termin offen'}
+              </span>
+
+              <span
+                className={`px-2 py-0.5 rounded-md border ${
+                  orderState.orderInfo.fulfillment.value
+                    ? 'bg-[#F0F6FB] border-[#DCE6F2] text-[#0B2A5B] font-medium'
+                    : 'bg-[#F8FAFC] border-dashed border-[#DCE6F2] text-[#64748B]'
+                }`}
+              >
+                {orderState.orderInfo.fulfillment.value === 'pickup'
+                  ? 'Selbstabholung'
+                  : orderState.orderInfo.fulfillment.value === 'delivery'
+                    ? orderState.orderInfo.deliveryCostEur.value !== null
+                      ? `Lieferung (+${formatEur(orderState.orderInfo.deliveryCostEur.value)})`
+                      : 'Lieferung (Kosten offen)'
+                    : 'Übergabe offen'}
+              </span>
+
+              {unresolvedConflictCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setMobilePanel('order')}
+                  className="px-2 py-0.5 rounded-md bg-red-50 border border-red-200 text-red-800 font-semibold cursor-pointer"
+                >
+                  Konflikt klären ({unresolvedConflictCount})
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* 3-Spalten-Ansicht: Links Sortiment & Lager, Mitte KI-Dialog, Rechts Strukturierter Auftrag */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* LINKE LEISTE: Minimalistische Sortiments- & Lagerübersicht mit Suche & Preisen */}
-        <aside className="lg:col-span-3 bg-white border border-[#DCE6F2] rounded-2xl p-4 space-y-3">
+        <aside
+          className={`${mobilePanel === 'catalog' ? 'block' : 'hidden'} lg:block lg:col-span-3 bg-white border border-[#DCE6F2] rounded-2xl p-4 space-y-3`}
+        >
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#4A5A70]">
               Sortiment &amp; Lager
@@ -475,8 +649,10 @@ export const OrderWorkspace: React.FC = () => {
         </aside>
 
         {/* MITTLERE SPALTE: KI-Dialog */}
-        <section className="lg:col-span-5 bg-white border border-[#DCE6F2] rounded-2xl flex flex-col overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#DCE6F2] flex flex-wrap items-center justify-between gap-2 bg-[#F5F8FC]">
+        <section
+          className={`${mobilePanel === 'dialog' ? 'flex' : 'hidden'} lg:flex lg:col-span-5 bg-white border border-[#DCE6F2] rounded-2xl flex-col overflow-hidden`}
+        >
+          <div className="px-4 py-3 lg:px-5 lg:py-3.5 border-b border-[#DCE6F2] flex flex-wrap items-center justify-between gap-2 bg-[#F5F8FC]">
             <div>
               <h2 className="text-sm font-semibold text-[#0B2A5B]">Auftrags-Dialog</h2>
               <p className="text-[11px] text-[#4A5A70]">
@@ -597,7 +773,10 @@ export const OrderWorkspace: React.FC = () => {
           )}
 
           {/* Chat-/Transkriptverlauf */}
-          <div ref={chatScrollRef} className="p-4 space-y-3 h-[340px] overflow-y-auto">
+          <div
+            ref={chatScrollRef}
+            className="p-3 sm:p-4 space-y-3 h-[44svh] min-h-[240px] max-h-[400px] lg:h-[340px] lg:min-h-0 lg:max-h-none overflow-y-auto"
+          >
             {orderState.messages.length === 0 && !liveUserDraft && !liveAssistantDraft && (
               <div className="h-full flex flex-col justify-center items-center text-center px-4 space-y-3 text-[#4A5A70]">
                 <p className="text-xs max-w-md leading-relaxed">
@@ -681,7 +860,8 @@ export const OrderWorkspace: React.FC = () => {
               <button
                 type="submit"
                 disabled={isAiLoading || !inputText.trim()}
-                className="px-4 py-2.5 rounded-xl bg-[#0097B2] hover:bg-[#007C94] disabled:opacity-50 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+                aria-label="Nachricht senden"
+                className="px-4 py-2.5 min-h-[44px] lg:min-h-0 shrink-0 rounded-xl bg-[#0097B2] hover:bg-[#007C94] disabled:opacity-50 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Senden</span>
@@ -691,7 +871,9 @@ export const OrderWorkspace: React.FC = () => {
         </section>
 
         {/* RECHTE SPALTE: Strukturierter, editierbarer Auftragszustand */}
-        <section className="lg:col-span-4 space-y-4">
+        <section
+          className={`${mobilePanel === 'order' ? 'block' : 'hidden'} lg:block lg:col-span-4 space-y-4`}
+        >
           {/* Konflikte */}
           {orderState.conflicts.filter((c) => !c.resolved).length > 0 && (
             <div className="rounded-2xl bg-red-50 border border-red-200 p-4 space-y-2">

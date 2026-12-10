@@ -30,6 +30,41 @@
   background: linear-gradient(90deg, #00A5C8 0%, #1B6CA8 52%, #6B2D9B 100%);
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Reine Smartphone-/Tablet-Anpassungen (< 1024px): Laptop/Desktop bleibt 100% unverändert */
+@media (max-width: 1023px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  /* >= 16px verhindert automatisches Heranzoomen in iOS Safari & Android Chrome */
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  input[type="range"] {
+    min-height: 32px;
+  }
+}
+
 /* Druck- & PDF-Layout für das externe Kundenangebot */
 @media print {
   @page {
